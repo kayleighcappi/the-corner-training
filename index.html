@@ -41,7 +41,7 @@ textarea{resize:vertical}.actions{display:flex;gap:8px;flex-wrap:wrap}.checkrow{
 <div class="panel"><h3>Quick action</h3><div class="actions"><button onclick="showTab('training')">＋ Log a workout</button><button class="secondary" onclick="showTab('recovery')">Daily check-in</button></div></div>
 <div class="panel"><h3>Recent training</h3><div id="recent" class="empty">Your training history will appear here.</div></div>
 <div class="panel"><h3>Training focus</h3><div class="muted">Small improvements add up.</div><div id="homeGoals" class="empty">Add a goal in the Goals section.</div></div>
-<div class="panel"><h3>Daily reflection</h3><div class="muted">A quick place to capture the day, even on rest days.</div><label>Today's takeaway</label><textarea id="dailyTakeaway" rows="2" placeholder="What went well? What did you learn?"></textarea><label>Tomorrow's focus</label><input id="dailyFocus" placeholder="One thing to focus on"><button onclick="saveDaily()">Save reflection</button><div id="dailyStatus" class="muted" style="margin-top:8px"></div></div>
+<div class="panel"><h3>Daily reflection</h3><div class="muted">A quick place to capture the day, even on rest days.</div><label>Today's takeaway</label><textarea id="dailyTakeaway" rows="2" placeholder="What went well? What did you learn?"></textarea><label>Tomorrow's focus</label><input id="dailyFocus" placeholder="One thing to focus on"><button onclick="saveDaily()">Save reflection</button><div id="dailyStatus" class="muted" style="margin-top:8px"></div><h3 style="margin-top:16px">Previous reflections</h3><div id="dailyHistory" class="empty">Your reflections will appear here.</div></div>
 </section>
 
 <section id="training" class="hidden">
@@ -56,7 +56,7 @@ textarea{resize:vertical}.actions{display:flex;gap:8px;flex-wrap:wrap}.checkrow{
 
 <section id="muaythai" class="hidden">
 <h2>Muay Thai journal</h2>
-<div class="panel"><h3>Technique library</h3><label>Technique</label><input id="techName" placeholder="e.g. Teep, check, roundhouse">
+<div class="panel"><h3>Technique library</h3><label>Date practiced / added</label><input type="date" id="techDate"><label>Technique</label><input id="techName" placeholder="e.g. Teep, check, roundhouse">
 <label>Category</label><select id="techCategory"><option>Striking</option><option>Defense</option><option>Footwork</option><option>Clinch</option><option>Combination</option><option>Other</option></select>
 <label>Status</label><select id="techStatus"><option>Learning</option><option>Practicing</option><option>Comfortable</option></select>
 <label>Key cues / notes</label><textarea id="techNotes" rows="2" placeholder="Important details to remember"></textarea><button onclick="addTechnique()">Save technique</button><div id="techList" class="empty">Your saved techniques will appear here.</div></div>
@@ -85,30 +85,30 @@ let db={sessions:[],techniques:[],sparring:[],goals:[],recovery:[],daily:{}};
 try{const x=JSON.parse(localStorage.getItem(key)||'{}');db={...db,...x};if(!db.daily)db.daily={}}catch(e){}
 const $=id=>document.getElementById(id),today=()=>new Date().toISOString().slice(0,10);
 $('today').textContent=new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
-['sessionDate','sparDate','recDate'].forEach(id=>$(id).value=today());
+['sessionDate','sparDate','recDate','techDate'].forEach(id=>$(id).value=today());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function save(){try{localStorage.setItem(key,JSON.stringify(db));render()}catch(e){alert('Browser storage is full or unavailable. Export a backup if possible.')}}
 window.showTab=name=>{['home','training','muaythai','progress','recovery'].forEach(t=>$(t).classList.toggle('hidden',t!==name));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));render()};
 function addSession(){if(!Number($('duration').value)||Number($('duration').value)<1){alert('Add the session duration first.');return}db.sessions.unshift({activity:$('activity').value,type:$('sessionType').value,date:$('sessionDate').value,duration:Number($('duration').value),intensity:$('intensity').value,notes:$('trainingNotes').value});$('duration').value='';$('trainingNotes').value='';save()}
-function addTechnique(){if(!$('techName').value.trim())return alert('Enter a technique name.');db.techniques.unshift({name:$('techName').value,category:$('techCategory').value,status:$('techStatus').value,notes:$('techNotes').value});$('techName').value='';$('techNotes').value='';save()}
+function addTechnique(){if(!$('techName').value.trim())return alert('Enter a technique name.');db.techniques.unshift({date:$('techDate').value||today(),name:$('techName').value,category:$('techCategory').value,status:$('techStatus').value,notes:$('techNotes').value});$('techName').value='';$('techNotes').value='';save()}
 function addSpar(){if(![$('sparWorked').value,$('sparImprove').value,$('sparFocus').value].some(x=>x.trim()))return alert('Add at least one sparring takeaway.');db.sparring.unshift({date:$('sparDate').value,partner:$('sparPartner').value,worked:$('sparWorked').value,improve:$('sparImprove').value,focus:$('sparFocus').value});['sparPartner','sparWorked','sparImprove','sparFocus'].forEach(id=>$(id).value='');save()}
 function addGoal(){if(!$('goalName').value.trim())return alert('Enter a goal first.');db.goals.unshift({name:$('goalName').value,area:$('goalArea').value,date:$('goalDate').value,next:$('goalNext').value,done:false});$('goalName').value='';$('goalNext').value='';save()}
 function addRecovery(){if(!['energy','soreness','stress'].every(id=>$(id).value))return alert('Add energy, soreness, and stress ratings.');db.recovery.unshift({date:$('recDate').value,sleep:$('sleep').value,energy:$('energy').value,soreness:$('soreness').value,stress:$('stress').value,notes:$('recNotes').value});['sleep','energy','soreness','stress','recNotes'].forEach(id=>$(id).value='');save()}
 function saveDaily(){db.daily[today()]={takeaway:$('dailyTakeaway').value,focus:$('dailyFocus').value};save();$('dailyStatus').textContent='Reflection saved for '+today()+'.'}
 window.addSession=addSession;window.addTechnique=addTechnique;window.addSpar=addSpar;window.addGoal=addGoal;window.addRecovery=addRecovery;window.saveDaily=saveDaily;
-function list(type,arr,title,sub,notes){return arr.length?arr.map((x,i)=>`<div class="item"><div class="row"><strong>${esc(title(x))}</strong><button class="delete" data-delete="${type}" data-index="${i}" aria-label="Delete entry">✕</button></div><div class="muted">${esc(sub(x))}</div>${notes&&notes(x)?`<div class="muted" style="margin-top:5px">${esc(notes(x))}</div>`:''}</div>`).join(''):'<div class="empty">Nothing here yet.</div>'}
+function list(type,arr,title,sub,notes){return arr.length?arr.map((x,i)=>`<details class="item"><summary class="row"><span><strong>${esc(title(x))}</strong><span class="muted" style="display:block">${esc(sub(x))}</span></span><span class="actions"><span class="pill">View details</span><button type="button" class="delete" data-delete="${type}" data-index="${i}" aria-label="Delete entry">✕</button></span></summary>${notes&&notes(x)?`<div class="muted" style="margin-top:10px;white-space:pre-wrap">${esc(notes(x))}</div>`:''}</details>`).join(''):'<div class="empty">Nothing here yet. New entries will be saved here.</div>'}
 function render(){
 let cutoff=new Date();cutoff.setDate(cutoff.getDate()-6);
 const weekly=db.sessions.filter(s=>new Date(s.date+'T12:00:00')>=cutoff);
 $('total').textContent=db.sessions.length;$('week').textContent=weekly.length;$('hours').textContent=(db.sessions.reduce((a,s)=>a+s.duration,0)/60).toFixed(1);$('goalsCount').textContent=db.goals.filter(g=>!g.done).length;
 $('recent').innerHTML=list('sessions',db.sessions.slice(0,4),s=>s.activity,s=>`${s.date} · ${s.type} · ${s.duration} min`,s=>s.notes);
 $('sessionsList').innerHTML=list('sessions',db.sessions,s=>s.activity,s=>`${s.date} · ${s.type} · ${s.duration} min · ${s.intensity}`,s=>s.notes);
-$('techList').innerHTML=list('techniques',db.techniques,t=>t.name,t=>`${t.category} · ${t.status}`,t=>t.notes);
+$('techList').innerHTML=list('techniques',db.techniques,t=>t.name,t=>`${t.date||'Date not recorded'} · ${t.category} · ${t.status}`,t=>t.notes);
 $('sparList').innerHTML=list('sparring',db.sparring,s=>`Sparring · ${s.date}`,s=>s.partner,s=>[s.worked,s.improve,s.focus].filter(Boolean).join(' · '));
 $('goalList').innerHTML=db.goals.length?db.goals.map((g,i)=>`<div class="item"><div class="row"><strong>${esc(g.name)}</strong><input type="checkbox" data-goal="${i}" ${g.done?'checked':''} style="width:auto;margin:0"></div><div class="muted">${esc(g.area)}${g.date?' · Target '+esc(g.date):''}</div><div class="muted">${esc(g.next)}</div></div>`).join(''):'<div class="empty">No goals added yet.</div>';
 $('homeGoals').innerHTML=db.goals.filter(g=>!g.done).slice(0,3).map(g=>`<div class="item"><strong>${esc(g.name)}</strong><div class="muted">${esc(g.area)} · ${esc(g.next)}</div></div>`).join('')||'Add a goal in the Goals section.';
 $('recList').innerHTML=list('recovery',db.recovery,r=>`Check-in · ${r.date}`,r=>`Sleep ${r.sleep||'—'}h · Energy ${r.energy}/10 · Soreness ${r.soreness}/10 · Stress ${r.stress}/10`,r=>r.notes);
-const d=db.daily[today()]||{};$('dailyTakeaway').value=d.takeaway||'';$('dailyFocus').value=d.focus||'';
+const d=db.daily[today()]||{};$('dailyTakeaway').value=d.takeaway||'';$('dailyFocus').value=d.focus||'';const days=Object.keys(db.daily||{}).sort().reverse();$('dailyHistory').innerHTML=days.length?days.map(day=>{const v=db.daily[day]||{};return `<details class="item"><summary class="row"><strong>${esc(day)}</strong><span class="pill">View reflection</span></summary>${v.takeaway?`<div style="margin-top:9px"><strong>Takeaway</strong><div class="muted" style="white-space:pre-wrap">${esc(v.takeaway)}</div></div>`:''}${v.focus?`<div style="margin-top:9px"><strong>Tomorrow's focus</strong><div class="muted" style="white-space:pre-wrap">${esc(v.focus)}</div></div>`:''}</details>`}).join(''):'<div class="empty">Your reflections will appear here.</div>'; 
 }
 document.addEventListener('click',e=>{let b=e.target.closest('[data-delete]');if(b){let t=b.dataset.delete,i=+b.dataset.index;if(confirm('Delete this entry?')){db[t].splice(i,1);save()}}});
 document.addEventListener('change',e=>{if(e.target.dataset.goal!==undefined){db.goals[+e.target.dataset.goal].done=e.target.checked;save()}});
