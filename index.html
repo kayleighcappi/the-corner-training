@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111315">
+<meta name="description" content="Personal training and performance journal">
+<link rel="manifest" href="manifest.json">
+<title>THE CORNER | Performance & Training</title>
+<style>
+:root{color-scheme:dark;--bg:#111315;--panel:#1b1e20;--line:#2b2f32;--muted:#92979a;--red:#d84444}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f3f3f1;font-family:Inter,system-ui,-apple-system,sans-serif}
+#app{max-width:720px;margin:auto;padding:18px 16px calc(95px + env(safe-area-inset-bottom));min-height:100vh}
+.top{display:flex;justify-content:space-between;align-items:center;margin:4px 0 20px}.eyebrow,.muted{color:var(--muted);font-size:12px}
+h1{font-size:25px;letter-spacing:2px;margin:3px 0}h2{font-size:19px;margin:8px 0 14px}h3{font-size:14px;margin:0 0 9px}.accent{color:#e34b4b}
+.panel,.stat{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px;margin:10px 0}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{margin:0}.num{font-size:24px;font-weight:750;margin-top:5px}
+button{background:var(--red);color:white;border:0;border-radius:9px;padding:12px 14px;font-weight:650;font-size:13px;cursor:pointer}
+button.secondary{background:#292d30;color:#eee;border:1px solid #3a3f42}button.small{padding:7px 10px;font-size:12px}
+nav{position:fixed;z-index:5;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:9px max(10px,env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:#171a1c;border-top:1px solid #303437}
+nav button{font-size:10px;padding:12px 2px;background:#24282a;color:#bfc3c4}nav button.active{background:var(--red);color:white}
+input,select,textarea{width:100%;background:#111416;color:#f4f4f4;border:1px solid #383d40;border-radius:8px;padding:11px;margin:5px 0 12px;font:inherit;font-size:14px}
+label{font-size:12px;color:#b9bec0}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row,.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.item{padding:11px 0;border-bottom:1px solid #303437}.item:last-child{border:0}.pill{font-size:10px;background:#342426;color:#ff9999;border-radius:20px;padding:4px 8px}.empty{color:var(--muted);font-size:13px;padding:12px 0}
+.delete{background:transparent;color:#999;padding:4px 7px}.hidden{display:none!important}.notice{font-size:11px;color:#aeb3b5;line-height:1.5;margin-top:12px}
+textarea{resize:vertical}.actions{display:flex;gap:8px;flex-wrap:wrap}.checkrow{display:flex;align-items:center;gap:9px;margin:8px 0}.checkrow input{width:auto;margin:0}
+</style>
+</head>
+<body>
+<div id="app">
+<header class="top"><div><div class="eyebrow">PERSONAL PERFORMANCE</div><h1>THE <span class="accent">CORNER</span></h1><div class="muted">Train with purpose. Track your progress.</div></div><span class="pill">TRAINING HQ</span></header>
+
+<section id="home">
+<div class="sectionhead"><h2>Overview</h2><span class="muted" id="today"></span></div>
+<div class="stats">
+<div class="stat"><div class="muted">SESSIONS LOGGED</div><div class="num" id="total">0</div></div>
+<div class="stat"><div class="muted">THIS WEEK</div><div class="num" id="week">0</div></div>
+<div class="stat"><div class="muted">TRAINING HOURS</div><div class="num" id="hours">0</div></div>
+<div class="stat"><div class="muted">ACTIVE GOALS</div><div class="num" id="goalsCount">0</div></div>
+</div>
+<div class="panel"><h3>Quick action</h3><div class="actions"><button onclick="showTab('training')">＋ Log a workout</button><button class="secondary" onclick="showTab('recovery')">Daily check-in</button></div></div>
+<div class="panel"><h3>Recent training</h3><div id="recent" class="empty">Your training history will appear here.</div></div>
+<div class="panel"><h3>Training focus</h3><div class="muted">Small improvements add up.</div><div id="homeGoals" class="empty">Add a goal in the Goals section.</div></div>
+<div class="panel"><h3>Daily reflection</h3><div class="muted">A quick place to capture the day, even on rest days.</div><label>Today's takeaway</label><textarea id="dailyTakeaway" rows="2" placeholder="What went well? What did you learn?"></textarea><label>Tomorrow's focus</label><input id="dailyFocus" placeholder="One thing to focus on"><button onclick="saveDaily()">Save reflection</button><div id="dailyStatus" class="muted" style="margin-top:8px"></div></div>
+</section>
+
+<section id="training" class="hidden">
+<h2>Training log</h2><div class="panel"><h3>Log a session</h3>
+<label>Activity</label><select id="activity"><option>Muay Thai</option><option>Strength training</option><option>Cardio / running</option></select>
+<label>Session type</label><select id="sessionType"><option>Technique</option><option>Pads</option><option>Bag work</option><option>Sparring</option><option>Strength</option><option>Run</option><option>Conditioning</option><option>Other</option></select>
+<div class="formgrid"><div><label>Date</label><input type="date" id="sessionDate"></div><div><label>Duration (min)</label><input type="number" id="duration" min="1" placeholder="60"></div></div>
+<label>Intensity</label><select id="intensity"><option>Moderate</option><option>Easy</option><option>Hard</option><option>Very hard</option></select>
+<label>Notes / what did you work on?</label><textarea id="trainingNotes" rows="2" placeholder="Session notes"></textarea><button onclick="addSession()">Save session</button></div>
+<div class="panel"><h3>All sessions</h3><div id="sessionsList" class="empty">No sessions yet.</div></div>
+</section>
+
+<section id="muaythai" class="hidden">
+<h2>Muay Thai journal</h2>
+<div class="panel"><h3>Technique library</h3><label>Technique</label><input id="techName" placeholder="e.g. Teep, check, roundhouse">
+<label>Category</label><select id="techCategory"><option>Striking</option><option>Defense</option><option>Footwork</option><option>Clinch</option><option>Combination</option><option>Other</option></select>
+<label>Status</label><select id="techStatus"><option>Learning</option><option>Practicing</option><option>Comfortable</option></select>
+<label>Key cues / notes</label><textarea id="techNotes" rows="2" placeholder="Important details to remember"></textarea><button onclick="addTechnique()">Save technique</button><div id="techList" class="empty">Your saved techniques will appear here.</div></div>
+<div class="panel"><h3>Sparring notes</h3><label>Date</label><input type="date" id="sparDate"><label>Partner / context</label><input id="sparPartner" placeholder="Optional">
+<label>What worked?</label><textarea id="sparWorked" rows="2"></textarea><label>What could improve?</label><textarea id="sparImprove" rows="2"></textarea><label>Focus for next time</label><textarea id="sparFocus" rows="2"></textarea><button onclick="addSpar()">Save sparring notes</button><div id="sparList" class="empty">No sparring notes yet.</div></div>
+</section>
+
+<section id="progress" class="hidden">
+<h2>Goals & progress</h2><div class="panel"><h3>Add a training goal</h3><label>Goal</label><input id="goalName" placeholder="e.g. Improve conditioning"><label>Area</label><select id="goalArea"><option>Muay Thai</option><option>Strength</option><option>Cardio</option><option>Recovery</option><option>General</option></select><label>Target date</label><input type="date" id="goalDate"><label>Next step</label><input id="goalNext" placeholder="What will you do next?"><button onclick="addGoal()">Add goal</button><div id="goalList" class="empty">No goals added yet.</div></div>
+</section>
+
+<section id="recovery" class="hidden">
+<h2>Recovery check-in</h2><div class="panel"><label>Date</label><input type="date" id="recDate">
+<div class="formgrid"><div><label>Sleep (hours)</label><input type="number" id="sleep" min="0" max="24" step=".5" placeholder="7.5"></div><div><label>Energy (1–10)</label><input type="number" id="energy" min="1" max="10" placeholder="7"></div><div><label>Soreness (1–10)</label><input type="number" id="soreness" min="1" max="10" placeholder="3"></div><div><label>Stress (1–10)</label><input type="number" id="stress" min="1" max="10" placeholder="4"></div></div>
+<label>Recovery notes</label><textarea id="recNotes" rows="2" placeholder="How are you feeling?"></textarea><button onclick="addRecovery()">Save check-in</button></div>
+<div class="panel"><h3>Previous check-ins</h3><div id="recList" class="empty">No recovery entries yet.</div></div>
+</section>
+
+<nav aria-label="Main navigation"><button class="active" data-tab="home" onclick="showTab('home')">HOME</button><button data-tab="training" onclick="showTab('training')">TRAINING</button><button data-tab="muaythai" onclick="showTab('muaythai')">MUAY THAI</button><button data-tab="progress" onclick="showTab('progress')">GOALS</button><button data-tab="recovery" onclick="showTab('recovery')">RECOVERY</button></nav>
+<div class="panel"><div class="sectionhead"><div><h3>Data & backup</h3><div class="muted">Saved in this browser on this device.</div></div><span class="accent">● LOCAL</span></div><div class="actions"><button class="secondary small" onclick="exportData()">Export backup</button><button class="secondary small" onclick="document.getElementById('importFile').click()">Import backup</button><input id="importFile" type="file" accept="application/json" class="hidden"></div><div class="notice">Entries save in this browser on this device. Export a backup regularly, especially before changing phones or browsers. Clearing browser data may erase records.</div></div>
+</div>
+<script>
+(()=>{
+const key='the-corner-training-data-v1';
+let db={sessions:[],techniques:[],sparring:[],goals:[],recovery:[],daily:{}};
+try{const x=JSON.parse(localStorage.getItem(key)||'{}');db={...db,...x};if(!db.daily)db.daily={}}catch(e){}
+const $=id=>document.getElementById(id),today=()=>new Date().toISOString().slice(0,10);
+$('today').textContent=new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+['sessionDate','sparDate','recDate'].forEach(id=>$(id).value=today());
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){try{localStorage.setItem(key,JSON.stringify(db));render()}catch(e){alert('Browser storage is full or unavailable. Export a backup if possible.')}}
+window.showTab=name=>{['home','training','muaythai','progress','recovery'].forEach(t=>$(t).classList.toggle('hidden',t!==name));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));render()};
+function addSession(){if(!Number($('duration').value)||Number($('duration').value)<1){alert('Add the session duration first.');return}db.sessions.unshift({activity:$('activity').value,type:$('sessionType').value,date:$('sessionDate').value,duration:Number($('duration').value),intensity:$('intensity').value,notes:$('trainingNotes').value});$('duration').value='';$('trainingNotes').value='';save()}
+function addTechnique(){if(!$('techName').value.trim())return alert('Enter a technique name.');db.techniques.unshift({name:$('techName').value,category:$('techCategory').value,status:$('techStatus').value,notes:$('techNotes').value});$('techName').value='';$('techNotes').value='';save()}
+function addSpar(){if(![$('sparWorked').value,$('sparImprove').value,$('sparFocus').value].some(x=>x.trim()))return alert('Add at least one sparring takeaway.');db.sparring.unshift({date:$('sparDate').value,partner:$('sparPartner').value,worked:$('sparWorked').value,improve:$('sparImprove').value,focus:$('sparFocus').value});['sparPartner','sparWorked','sparImprove','sparFocus'].forEach(id=>$(id).value='');save()}
+function addGoal(){if(!$('goalName').value.trim())return alert('Enter a goal first.');db.goals.unshift({name:$('goalName').value,area:$('goalArea').value,date:$('goalDate').value,next:$('goalNext').value,done:false});$('goalName').value='';$('goalNext').value='';save()}
+function addRecovery(){if(!['energy','soreness','stress'].every(id=>$(id).value))return alert('Add energy, soreness, and stress ratings.');db.recovery.unshift({date:$('recDate').value,sleep:$('sleep').value,energy:$('energy').value,soreness:$('soreness').value,stress:$('stress').value,notes:$('recNotes').value});['sleep','energy','soreness','stress','recNotes'].forEach(id=>$(id).value='');save()}
+function saveDaily(){db.daily[today()]={takeaway:$('dailyTakeaway').value,focus:$('dailyFocus').value};save();$('dailyStatus').textContent='Reflection saved for '+today()+'.'}
+window.addSession=addSession;window.addTechnique=addTechnique;window.addSpar=addSpar;window.addGoal=addGoal;window.addRecovery=addRecovery;window.saveDaily=saveDaily;
+function list(type,arr,title,sub,notes){return arr.length?arr.map((x,i)=>`<div class="item"><div class="row"><strong>${esc(title(x))}</strong><button class="delete" data-delete="${type}" data-index="${i}" aria-label="Delete entry">✕</button></div><div class="muted">${esc(sub(x))}</div>${notes&&notes(x)?`<div class="muted" style="margin-top:5px">${esc(notes(x))}</div>`:''}</div>`).join(''):'<div class="empty">Nothing here yet.</div>'}
+function render(){
+let cutoff=new Date();cutoff.setDate(cutoff.getDate()-6);
+const weekly=db.sessions.filter(s=>new Date(s.date+'T12:00:00')>=cutoff);
+$('total').textContent=db.sessions.length;$('week').textContent=weekly.length;$('hours').textContent=(db.sessions.reduce((a,s)=>a+s.duration,0)/60).toFixed(1);$('goalsCount').textContent=db.goals.filter(g=>!g.done).length;
+$('recent').innerHTML=list('sessions',db.sessions.slice(0,4),s=>s.activity,s=>`${s.date} · ${s.type} · ${s.duration} min`,s=>s.notes);
+$('sessionsList').innerHTML=list('sessions',db.sessions,s=>s.activity,s=>`${s.date} · ${s.type} · ${s.duration} min · ${s.intensity}`,s=>s.notes);
+$('techList').innerHTML=list('techniques',db.techniques,t=>t.name,t=>`${t.category} · ${t.status}`,t=>t.notes);
+$('sparList').innerHTML=list('sparring',db.sparring,s=>`Sparring · ${s.date}`,s=>s.partner,s=>[s.worked,s.improve,s.focus].filter(Boolean).join(' · '));
+$('goalList').innerHTML=db.goals.length?db.goals.map((g,i)=>`<div class="item"><div class="row"><strong>${esc(g.name)}</strong><input type="checkbox" data-goal="${i}" ${g.done?'checked':''} style="width:auto;margin:0"></div><div class="muted">${esc(g.area)}${g.date?' · Target '+esc(g.date):''}</div><div class="muted">${esc(g.next)}</div></div>`).join(''):'<div class="empty">No goals added yet.</div>';
+$('homeGoals').innerHTML=db.goals.filter(g=>!g.done).slice(0,3).map(g=>`<div class="item"><strong>${esc(g.name)}</strong><div class="muted">${esc(g.area)} · ${esc(g.next)}</div></div>`).join('')||'Add a goal in the Goals section.';
+$('recList').innerHTML=list('recovery',db.recovery,r=>`Check-in · ${r.date}`,r=>`Sleep ${r.sleep||'—'}h · Energy ${r.energy}/10 · Soreness ${r.soreness}/10 · Stress ${r.stress}/10`,r=>r.notes);
+const d=db.daily[today()]||{};$('dailyTakeaway').value=d.takeaway||'';$('dailyFocus').value=d.focus||'';
+}
+document.addEventListener('click',e=>{let b=e.target.closest('[data-delete]');if(b){let t=b.dataset.delete,i=+b.dataset.index;if(confirm('Delete this entry?')){db[t].splice(i,1);save()}}});
+document.addEventListener('change',e=>{if(e.target.dataset.goal!==undefined){db.goals[+e.target.dataset.goal].done=e.target.checked;save()}});
+window.exportData=()=>{let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.href=url;a.download='the-corner-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+$('importFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x||!['sessions','techniques','sparring','goals','recovery'].every(k=>Array.isArray(x[k])))throw 0;if(confirm('Replace current app data with this backup?')){db={...x,daily:x.daily||{}};save();alert('Backup imported.')}}catch(_){alert('That file is not a valid THE CORNER backup.')}e.target.value=''});
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+})();
+</script>
+</body></html>

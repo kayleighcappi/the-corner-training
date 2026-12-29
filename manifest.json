@@ -1,0 +1,9 @@
+{
+  "name": "THE CORNER | Performance & Training",
+  "short_name": "THE CORNER",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#111315",
+  "theme_color": "#111315",
+  "description": "Personal training and performance journal"
+}
